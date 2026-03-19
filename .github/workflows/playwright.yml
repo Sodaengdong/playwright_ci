@@ -1,0 +1,29 @@
+# GitHub Actions로 Playwright 테스트 자동 실행하는 설정 파일
+
+name: Playwright Tests # 워크 플로우 이름 (GitHub 화면에서 이렇게 보임)
+
+on:                                             # 언제 실행할지 조건
+  push:                                         # main 브랜치에 코드 올리면 실행
+    branches: [ main ]
+  pull_request:                                 # PR 생성/수정 시 실행
+
+jobs:                                           # 실행할 작업 이름(여기선 test)
+  test:
+    runs-on: ubuntu-latest         # 어디서 실행할지 GitHub가 제공하는 리눅스 서버(가상 컴퓨터)에서 실행
+
+    steps:                                       # 실행 순서
+      - name: 코드 가져오기                       
+        uses: actions/checkout@v4                # GitHub에 있는 내 프로젝트 코드를 서버로 다운로드
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'                 
+
+      - name: 패키지 설치
+        run: |
+          pip install playwright pytest pytest-playwright
+          playwright install --with-deps
+
+      - name: 테스트 실행
+        run: pytest
